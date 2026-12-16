@@ -39,5 +39,6 @@
   <ItemGroup>
     <None Include="glsl\vertexShader.glsl" />
     <None Include="glsl\fragmentShader.glsl" />
+    <None Include="glsl\light_fragment_shader.glsl" />
   </ItemGroup>
 </Project>

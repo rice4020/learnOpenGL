@@ -143,6 +143,7 @@
     <ClInclude Include="stb_image.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="glsl\light_fragment_shader.glsl" />
     <None Include="glsl\vertexShader.glsl" />
     <None Include="glsl\fragmentShader.glsl" />
   </ItemGroup>
