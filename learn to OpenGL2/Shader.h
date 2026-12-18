@@ -90,7 +90,7 @@ public:
 	void setFloat(const std::string& name, const float value) const {
 		glUniform1f(glGetUniformLocation(ID, name.c_str()), value);
 	}
-	void set_vec3(const std::string& name, const glm::vec3& vec) {
+	void set_vec3(const std::string& name, const glm::vec3& vec) const {
 		glUniform3fv(glGetUniformLocation(ID, name.c_str()), 1, &vec[0]);
 	}
 
