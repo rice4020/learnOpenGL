@@ -126,6 +126,18 @@ int main() {
 	glEnableVertexAttribArray(0);
 
 	Shader object_shader("glsl/vertexShader.glsl", "glsl/fragmentShader.glsl");
+	glm::vec3 object_pos[] = {
+		glm::vec3( 0.0f,  0.0f,  0.0f),
+		glm::vec3( 2.0f,  5.0f, -15.0f),
+		glm::vec3(-1.5f, -2.2f, -2.5f),
+		glm::vec3(-3.8f, -2.0f, -12.3f),
+		glm::vec3( 2.4f, -0.4f, -3.5f),
+		glm::vec3(-1.7f,  3.0f, -7.5f),
+		glm::vec3( 1.3f, -2.0f, -2.5f),
+		glm::vec3( 1.5f,  2.0f, -2.5f),
+		glm::vec3( 1.5f,  0.2f, -1.5f),
+		glm::vec3(-1.3f,  1.0f, -1.5f)
+	};
 	glm::vec3 light_pos(1.2f, 1.0f, 2.0f);
 	glm::vec3 light_color(1.0f);
 	object_shader.use();
@@ -153,6 +165,7 @@ int main() {
 		glm::mat4 projection = glm::mat4(1.0f);
 		projection = glm::perspective(glm::radians(camera.fov), 800.0f / 600.0f, 0.1f, 100.0f);
 
+		
 		move_degree += 1.0f;
 		light_pos.x = 1.2f * glm::sin(glm::radians(move_degree));
 		light_pos.y = 1.0f * glm::cos(glm::radians(move_degree));
@@ -170,33 +183,44 @@ int main() {
 
 		glBindVertexArray(light_vao);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
+		
 
-		glm::mat4 object_model = glm::mat4(1.0f);
-		glm::vec3 object_pos(0.0f, 0.0f, 0.0f);
-		object_model = glm::translate(object_model, object_pos);
-		object_model = glm::scale(object_model, glm::vec3(1.0f));
 		glm::vec3 light_diffuse_color = light_color * glm::vec3(0.5f);
 		glm::vec3 light_ambient_color = light_diffuse_color * glm::vec3(0.3f);
 
 		object_shader.use();
-		object_shader.setMat4("model", object_model);
 		object_shader.setMat4("view", view);
 		object_shader.setMat4("projection", projection);
 		object_shader.set_vec3("view_pos", camera.position);
 		object_shader.setFloat("material.shininess", 32.0f);
-		object_shader.set_vec3("light.position", light_pos);
+		object_shader.set_vec3("light.position", camera.position);
+		object_shader.set_vec3("light.direction", camera.front);
+		object_shader.setFloat("light.cut_off", glm::cos(glm::radians(12.5f)));
+		object_shader.setFloat("light.outer_cut_off", glm::cos(glm::radians(17.5f)));
 		object_shader.set_vec3("light.ambient", light_ambient_color);
 		object_shader.set_vec3("light.diffuse", light_diffuse_color);
 		object_shader.set_vec3("light.specular", { 1.0f, 1.0f, 1.0f });
+		object_shader.setFloat("light.constant", 1.0f);
+		object_shader.setFloat("light.linear", 0.09f);
+		object_shader.setFloat("light.quadratic", 0.032f);
 
-		glActiveTexture(GL_TEXTURE0);
-		glBindTexture(GL_TEXTURE_2D, diffuse_map);
-		glActiveTexture(GL_TEXTURE1);
-		glBindTexture(GL_TEXTURE_2D, specular_map);
-		glActiveTexture(GL_TEXTURE2);
-		glBindTexture(GL_TEXTURE_2D, emission_map);
-		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 36);
+		for (unsigned int i = 0; i < 10; i++) {
+			glm::mat4 object_model = glm::mat4(1.0f);
+			object_model = glm::translate(object_model, object_pos[i]);
+			object_model = glm::scale(object_model, glm::vec3(1.0f));
+			float angle = 20.0f * i;
+			object_model = glm::rotate(object_model, glm::radians(angle), {1.0f, 0.3f, 0.5f});
+			object_shader.setMat4("model", object_model);
+
+
+			glActiveTexture(GL_TEXTURE0);
+			glBindTexture(GL_TEXTURE_2D, diffuse_map);
+			glActiveTexture(GL_TEXTURE1);
+			glBindTexture(GL_TEXTURE_2D, specular_map);
+			glBindVertexArray(VAO);
+			glDrawArrays(GL_TRIANGLES, 0, 36);
+		}
+
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();
