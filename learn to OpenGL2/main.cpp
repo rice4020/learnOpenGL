@@ -138,7 +138,12 @@ int main() {
 		glm::vec3( 1.5f,  0.2f, -1.5f),
 		glm::vec3(-1.3f,  1.0f, -1.5f)
 	};
-	glm::vec3 light_pos(1.2f, 1.0f, 2.0f);
+	glm::vec3 point_light_position[] = {
+		glm::vec3( 0.7f,  0.2f,  2.0f),
+		glm::vec3( 2.3f, -3.3f, -4.0f),
+		glm::vec3(-4.0f,  2.0f, -12.0f),
+		glm::vec3( 0.0f,  0.0f, -3.0f)
+	};
 	glm::vec3 light_color(1.0f);
 	object_shader.use();
 	object_shader.setInt("material.diffuse", 0);
@@ -146,7 +151,6 @@ int main() {
 	object_shader.setInt("material.emission", 2);
 
 	Shader light_shader("glsl/vertexShader.glsl", "glsl/light_fragment_shader.glsl");
-	float move_degree = 0.0f;
 	light_shader.use();
 
 	float last_frame = 0.0f;
@@ -165,44 +169,75 @@ int main() {
 		glm::mat4 projection = glm::mat4(1.0f);
 		projection = glm::perspective(glm::radians(camera.fov), 800.0f / 600.0f, 0.1f, 100.0f);
 
-		
-		move_degree += 1.0f;
-		light_pos.x = 1.2f * glm::sin(glm::radians(move_degree));
-		light_pos.y = 1.0f * glm::cos(glm::radians(move_degree));
-		light_pos.z = 2.0f * glm::sin(glm::radians(move_degree));
-
-		glm::mat4 light_model = glm::mat4(1.0f);
-		light_model = glm::translate(light_model, light_pos);
-		light_model = glm::scale(light_model, glm::vec3(0.2f));
-
 		light_shader.use();
-		light_shader.setMat4("model", light_model);
 		light_shader.setMat4("view", view);
 		light_shader.setMat4("projection", projection);
 		light_shader.set_vec3("light_color", light_color);
 
-		glBindVertexArray(light_vao);
-		glDrawArrays(GL_TRIANGLES, 0, 36);
-		
+		for (int i = 0; i < 4; i++) {
+			glm::mat4 light_model = glm::mat4(1.0f);
+			light_model = glm::translate(light_model, point_light_position[i]);
+			light_model = glm::scale(light_model, glm::vec3(0.2f));
+			light_shader.setMat4("model", light_model);
 
-		glm::vec3 light_diffuse_color = light_color * glm::vec3(0.5f);
-		glm::vec3 light_ambient_color = light_diffuse_color * glm::vec3(0.3f);
+			glBindVertexArray(light_vao);
+			glDrawArrays(GL_TRIANGLES, 0, 36);
+		}
 
 		object_shader.use();
 		object_shader.setMat4("view", view);
 		object_shader.setMat4("projection", projection);
+
 		object_shader.set_vec3("view_pos", camera.position);
 		object_shader.setFloat("material.shininess", 32.0f);
-		object_shader.set_vec3("light.position", camera.position);
-		object_shader.set_vec3("light.direction", camera.front);
-		object_shader.setFloat("light.cut_off", glm::cos(glm::radians(12.5f)));
-		object_shader.setFloat("light.outer_cut_off", glm::cos(glm::radians(17.5f)));
-		object_shader.set_vec3("light.ambient", light_ambient_color);
-		object_shader.set_vec3("light.diffuse", light_diffuse_color);
-		object_shader.set_vec3("light.specular", { 1.0f, 1.0f, 1.0f });
-		object_shader.setFloat("light.constant", 1.0f);
-		object_shader.setFloat("light.linear", 0.09f);
-		object_shader.setFloat("light.quadratic", 0.032f);
+
+		object_shader.set_vec3("direction_light.direction", { -0.2f, -1.0f, -0.3f });
+		object_shader.set_vec3("direction_light.ambient", { 0.05f, 0.05f, 0.05f });
+		object_shader.set_vec3("direction_light.diffuse", { 0.4f, 0.4f, 0.4f });
+		object_shader.set_vec3("direction_light.specular", { 0.5f, 0.5f, 0.5f });
+
+		object_shader.set_vec3("point_lights[0].position", point_light_position[0]);
+		object_shader.set_vec3("point_lights[0].ambient", { 0.05f, 0.05f, 0.05f });
+		object_shader.set_vec3("point_lights[0].diffuse", { 0.8f, 0.8f, 0.8f });
+		object_shader.set_vec3("point_lights[0].specular", { 1.0f, 1.0f, 1.0f });
+		object_shader.setFloat("point_lights[0].constant", 1.0f);
+		object_shader.setFloat("point_lights[0].linear", 0.09f);
+		object_shader.setFloat("point_lights[0].quadratic", 0.032f);
+
+		object_shader.set_vec3("point_lights[1].position", point_light_position[1]);
+		object_shader.set_vec3("point_lights[1].ambient", { 0.05f, 0.05f, 0.05f });
+		object_shader.set_vec3("point_lights[1].diffuse", { 0.8f, 0.8f, 0.8f });
+		object_shader.set_vec3("point_lights[1].specular", { 1.0f, 1.0f, 1.0f });
+		object_shader.setFloat("point_lights[1].constant", 1.0f);
+		object_shader.setFloat("point_lights[1].linear", 0.09f);
+		object_shader.setFloat("point_lights[1].quadratic", 0.032f);
+
+		object_shader.set_vec3("point_lights[2].position", point_light_position[2]);
+		object_shader.set_vec3("point_lights[2].ambient", { 0.05f, 0.05f, 0.05f });
+		object_shader.set_vec3("point_lights[2].diffuse", { 0.8f, 0.8f, 0.8f });
+		object_shader.set_vec3("point_lights[2].specular", { 1.0f, 1.0f, 1.0f });
+		object_shader.setFloat("point_lights[2].constant", 1.0f);
+		object_shader.setFloat("point_lights[2].linear", 0.09f);
+		object_shader.setFloat("point_lights[2].quadratic", 0.032f);
+
+		object_shader.set_vec3("point_lights[3].position", point_light_position[3]);
+		object_shader.set_vec3("point_lights[3].ambient", { 0.05f, 0.05f, 0.05f });
+		object_shader.set_vec3("point_lights[3].diffuse", { 0.8f, 0.8f, 0.8f });
+		object_shader.set_vec3("point_lights[3].specular", { 1.0f, 1.0f, 1.0f });
+		object_shader.setFloat("point_lights[3].constant", 1.0f);
+		object_shader.setFloat("point_lights[3].linear", 0.09f);
+		object_shader.setFloat("point_lights[3].quadratic", 0.032f);
+
+		object_shader.set_vec3("spot_light.position", camera.position);
+		object_shader.set_vec3("spot_light.direction", camera.front);
+		object_shader.set_vec3("spot_light.ambient", { 0.0f, 0.0f, 0.0f });
+		object_shader.set_vec3("spot_light.diffuse", { 1.0f, 1.0f, 1.0f });
+		object_shader.set_vec3("spot_light.specular", { 1.0f, 1.0f, 1.0f });
+		object_shader.setFloat("spot_light.constant", 1.0f);
+		object_shader.setFloat("spot_light.linear", 0.09f);
+		object_shader.setFloat("spot_light.quadratic", 0.032f);
+		object_shader.setFloat("spot_light.cut_off", glm::cos(glm::radians(12.5f)));
+		object_shader.setFloat("spot_light.outer_cut_off", glm::cos(glm::radians(15.0f)));
 
 		for (unsigned int i = 0; i < 10; i++) {
 			glm::mat4 object_model = glm::mat4(1.0f);
@@ -220,7 +255,6 @@ int main() {
 			glBindVertexArray(VAO);
 			glDrawArrays(GL_TRIANGLES, 0, 36);
 		}
-
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();
