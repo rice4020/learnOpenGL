@@ -2,7 +2,6 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include <assimp/Importer.hpp>
 #include "glm/glm.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 #include "glm/gtc/type_ptr.hpp"
@@ -12,6 +11,7 @@
 
 #include "shader.h"
 #include "camera.h"
+#include "mesh.h"
 
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
