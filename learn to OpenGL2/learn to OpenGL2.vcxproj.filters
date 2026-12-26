@@ -51,5 +51,6 @@
     <None Include="glsl\assimp_model_fragment_shader.glsl" />
     <None Include="glsl\depth_vertex_shader.glsl" />
     <None Include="glsl\depth_fragment_shader.glsl" />
+    <None Include="glsl\outline_color_fragment_shader.glsl" />
   </ItemGroup>
 </Project>

@@ -158,6 +158,7 @@
     <None Include="glsl\depth_fragment_shader.glsl" />
     <None Include="glsl\light_fragment_shader.glsl" />
     <None Include="glsl\light_vertex_shader.glsl" />
+    <None Include="glsl\outline_color_fragment_shader.glsl" />
     <None Include="glsl\vertexShader.glsl" />
     <None Include="glsl\fragmentShader.glsl" />
     <None Include="glsl\depth_vertex_shader.glsl" />

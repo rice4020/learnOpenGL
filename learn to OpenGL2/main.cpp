@@ -56,8 +56,12 @@ int main() {
 	}
 
 	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_STENCIL_TEST);
+
 	glDepthFunc(GL_LESS);
 
+	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+	
 	float cube_vertices[] = {
 		-0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
 		 0.5f, -0.5f, -0.5f,  1.0f, 0.0f,
@@ -144,6 +148,8 @@ int main() {
 	object_shader.use();
 	object_shader.setInt("texture1", 0);
 
+	Shader object_outline_shader("glsl/depth_vertex_shader.glsl", "glsl/outline_color_fragment_shader.glsl");
+
 	float last_frame = 0.0f;
 	float current_frame = 0.0f;
 	while (!glfwWindowShouldClose(window)) {
@@ -153,18 +159,28 @@ int main() {
 
 		processInput(window);
 		glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
 		glm::mat4 view;
 		glm::mat4 model = glm::mat4(1.0f);
 		glm::mat4 projection = glm::mat4(1.0f);
 		view = camera.get_view_mat4();
 		projection = glm::perspective(glm::radians(camera.fov), 800.0f / 600.0f, 0.1f, 100.0f);
+
+		glStencilMask(0x00);
+		object_shader.use();
 		object_shader.setMat4("view", view);
 		object_shader.setMat4("projection", projection);
-
-		object_shader.use();
 		object_shader.setInt("texture1", 0);
+
+		glBindVertexArray(plane_vao);
+		glBindTexture(GL_TEXTURE_2D, plane_texture);
+		object_shader.setMat4("model", glm::mat4(1.0f));
+		glDrawArrays(GL_TRIANGLES, 0, 6);
+		glBindVertexArray(0);
+
+		glStencilFunc(GL_ALWAYS, 1, 0xFF);
+		glStencilMask(0xFF);
 
 		glBindVertexArray(cube_vao);
 		glActiveTexture(GL_TEXTURE0);
@@ -178,12 +194,31 @@ int main() {
 		object_shader.setMat4("model", model);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 
+		glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+		glStencilMask(0x00);
+		glDisable(GL_DEPTH_TEST);
 
-		glBindVertexArray(plane_vao);
-		glBindTexture(GL_TEXTURE_2D, plane_texture);
-		object_shader.setMat4("model", glm::mat4(1.0f));
-		glDrawArrays(GL_TRIANGLES, 0, 6);
-		glBindVertexArray(0);
+		object_outline_shader.use();
+		object_outline_shader.setMat4("view", view);
+		object_outline_shader.setMat4("projection", projection);
+
+		model = glm::mat4(1.0f);
+		model = glm::translate(model, glm::vec3(-1.0f, 0.0f, -1.0f));
+		model = glm::scale(model, glm::vec3(1.1f));
+		object_shader.setMat4("model", model);
+		glDrawArrays(GL_TRIANGLES, 0, 36);
+
+		model = glm::mat4(1.0f);
+		model = glm::translate(model, glm::vec3(2.0f, 0.0f, 0.0f));
+		model = glm::scale(model, glm::vec3(1.1f));
+		object_shader.setMat4("model", model);
+		glDrawArrays(GL_TRIANGLES, 0, 36);
+
+		glStencilMask(0xFF);
+		glStencilFunc(GL_ALWAYS, 1, 0xFF);
+		glEnable(GL_DEPTH_TEST);
+
+
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();

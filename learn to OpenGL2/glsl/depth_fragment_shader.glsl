@@ -17,7 +17,7 @@ out vec4 frag_color;
 
 void main() {
 	float depth = linearize_depth(gl_FragCoord.z) / far;
-	//frag_color = texture(texture1, tex_coords);
-	frag_color = vec4(vec3(depth), 1.0);
+	frag_color = texture(texture1, tex_coords);
+	//frag_color = vec4(vec3(depth), 1.0);
 }
 
